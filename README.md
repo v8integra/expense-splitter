@@ -6,6 +6,8 @@ Split shared costs for a trip, a shared flat or a dinner. Add who paid for what 
 
 Built as build-along #3 with Claude Code, one slice at a time. [`build-log.md`](build-log.md) has the notes from each slice, and [`expense-splitter-plan.md`](expense-splitter-plan.md) is the plan it was built from.
 
+**Documentation:** [`docs/ENGINEERING.md`](docs/ENGINEERING.md) explains how the code fits together, what every module and function does, the exact money rules and their order, the design decisions, a change history by slice tag, and a troubleshooting guide. It's detailed enough to rebuild the app from.
+
 ## What it does
 
 - **Groups:** make one for each trip or household (2–20 people). Rename it, change its currency symbol, add, rename or remove people, or delete it.
@@ -60,6 +62,8 @@ One-time setup:
 The build uses relative paths (`base: './'` in `vite.config.ts`) and keeps each screen in the URL hash (`#/group/…`), so it works under any repo name, and on any other static host, with no server settings.
 
 ## How it's built
+
+A short summary; the full engineering document is [`docs/ENGINEERING.md`](docs/ENGINEERING.md).
 
 - Vite + React + TypeScript (strict), plain CSS with variables, and Vitest with React Testing Library. No other libraries.
 - **`src/lib/`** holds the rules as pure functions, each with tests: money parsing and formatting, splits, balances, settle-up, storage, groups, expenses, payments and backup.

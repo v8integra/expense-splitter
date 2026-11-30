@@ -212,3 +212,19 @@ One entry per slice, added by `/checkpoint` after each slice is approved. Change
 - Tests: 219 passed, 0 failed
 - Size: 4 files changed, +122 / −0 lines
 - Hand-coding estimate: 1–1.5 hours; mostly the README and checking the build under a sub-path
+
+## Slice 12 · Engineering document
+- Date: 2026-11-30
+- My note: All good
+- What changed:
+  - `docs/ENGINEERING.md` (17 sections): architecture, data model, the money rules in the order they run, every module and export with signatures, components and props, styling, accessibility, testing, build and deploy
+  - Change history mapping every tag (slice-1 to slice-11, plus slice-6b) to its commit and main files, a 21-row troubleshooting guide (symptom → file → slice), design decisions, a rebuild order and known limitations
+  - README links the document in two places
+- Problems and fixes:
+  - The first inline check of names against the code broke on shell quoting and reported real names as missing; rewrote it as a script file, which confirmed all 51 signatures, 114 exports and 36 paths
+  - Two counts in the first draft were wrong: the accessibility sweep covers 15 screens and states (not 16) and storage has 18 invalid-data cases (not 19); fixed in the doc. Slice 10's build-log entry also says 16 and was left as committed
+- Lesson: Check a document against the code with a script, not by eye; it caught numbers that had been repeated from memory.
+- Plan changes: None
+- Tests: 219 passed, 0 failed
+- Size: 2 files changed, +570 / −0 lines
+- Hand-coding estimate: 3–5 hours; mostly reading every module, writing exact signatures, and tracing each slice's commits and files
