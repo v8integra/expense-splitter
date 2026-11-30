@@ -565,3 +565,10 @@ label.check input {
   color: var(--gets-back);
   font-weight: 600;
 }
+
+/* Settings */
+
+.header-link {
+  color: var(--accent);
+  padding: 8px 4px;
+}

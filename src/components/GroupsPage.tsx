@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { hrefFor } from '../hooks/useRoute.ts'
 import type { Group } from '../lib/types.ts'
 import GroupCard from './GroupCard.tsx'
 import NewGroupForm from './NewGroupForm.tsx'
@@ -15,11 +16,16 @@ export default function GroupsPage({ groups, onCreate }: Props) {
     <section aria-labelledby="groups-heading">
       <div className="page-header">
         <h1 id="groups-heading">Groups</h1>
-        {groups.length > 0 && !creating && (
-          <button type="button" className="button-primary" onClick={() => setCreating(true)}>
-            New group
-          </button>
-        )}
+        <div className="row">
+          <a className="header-link" href={hrefFor({ page: 'settings' })}>
+            Settings
+          </a>
+          {groups.length > 0 && !creating && (
+            <button type="button" className="button-primary" onClick={() => setCreating(true)}>
+              New group
+            </button>
+          )}
+        </div>
       </div>
 
       {creating && <NewGroupForm onCreate={onCreate} onCancel={() => setCreating(false)} />}

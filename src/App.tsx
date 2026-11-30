@@ -1,6 +1,7 @@
 import DataNotice from './components/DataNotice.tsx'
 import GroupPage from './components/GroupPage.tsx'
 import GroupsPage from './components/GroupsPage.tsx'
+import SettingsPage from './components/SettingsPage.tsx'
 import { useAppData } from './hooks/useAppData.ts'
 import { useRoute } from './hooks/useRoute.ts'
 import { createGroup } from './lib/groups.ts'
@@ -15,7 +16,9 @@ export default function App() {
   return (
     <main className="app">
       <DataNotice notice={notice} onDismiss={dismissNotice} />
-      {group ? (
+      {route.page === 'settings' ? (
+        <SettingsPage data={data} update={update} />
+      ) : group ? (
         <GroupPage
           group={group}
           update={update}

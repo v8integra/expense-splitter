@@ -162,3 +162,19 @@ One entry per slice, added by `/checkpoint` after each slice is approved. Change
 - Tests: 192 passed, 0 failed
 - Size: 12 files changed, +438 / −7 lines
 - Hand-coding estimate: 2–3 hours; mostly wiring Mark as paid through to balances, the list and the card, and the UI tests
+
+## Slice 9 · Settings
+- Date: 2026-11-30
+- My note: Everything looks good
+- What changed:
+  - `src/lib/backup.ts`: readable JSON export with a dated file name, `parseBackup` that reuses the storage checker so a bad file is rejected with "Nothing was changed", and `describeData` counts for the confirm steps
+  - Settings page at `#/settings`, linked from the Groups page: Export JSON, Import JSON (checked, then confirmed with both sets of counts) and Clear all data (confirmed)
+  - Download helper in `src/browser/download.ts`, kept out of `src/lib` because it touches the page; 17 new tests (9 logic, 8 UI)
+- Problems and fixes:
+  - In the browser the exported text didn't match storage character for character; comparing the values showed they're identical, only the key order differs (the app rebuilds objects in a fixed order when it loads). No change needed
+  - Deliberate-bug check: replacing data before the import is confirmed failed 2 tests; file restored and confirmed identical
+- Lesson: Reuse the load-time checker for imports, so a backup file can never put the app in a state it wouldn't load itself.
+- Plan changes: None
+- Tests: 209 passed, 0 failed
+- Size: 9 files changed, +435 / −10 lines
+- Hand-coding estimate: 1.5–2.5 hours; mostly the file picker and confirm flow, and testing downloads and file uploads in jsdom

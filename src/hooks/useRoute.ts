@@ -1,18 +1,29 @@
 import { useEffect, useState } from 'react'
 
 // Screens live in the URL hash, so refresh and the back button work and any
-// static host can serve the app: "#/" is the Groups page and
-// "#/group/<id>" is one group.
+// static host can serve the app: "#/" is the Groups page, "#/group/<id>" is
+// one group and "#/settings" is Settings.
 
-export type Route = { page: 'groups' } | { page: 'group'; groupId: string }
+export type Route =
+  | { page: 'groups' }
+  | { page: 'group'; groupId: string }
+  | { page: 'settings' }
 
 export function parseRoute(hash: string): Route {
+  if (hash === '#/settings') return { page: 'settings' }
   const match = /^#\/group\/([^/]+)$/.exec(hash)
   return match?.[1] ? { page: 'group', groupId: decodeURIComponent(match[1]) } : { page: 'groups' }
 }
 
 export function hrefFor(route: Route): string {
-  return route.page === 'group' ? `#/group/${encodeURIComponent(route.groupId)}` : '#/'
+  switch (route.page) {
+    case 'group':
+      return `#/group/${encodeURIComponent(route.groupId)}`
+    case 'settings':
+      return '#/settings'
+    case 'groups':
+      return '#/'
+  }
 }
 
 export function useRoute() {
