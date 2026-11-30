@@ -86,7 +86,7 @@ describe('settle up tab', () => {
     click('Mark as paid: Jo pays Alex $16.00')
     click('Mark as paid: Sam pays Alex $4.00')
 
-    expect(screen.getByText('Everyone is settled up. Nobody owes anything.')).toBeInTheDocument()
+    expect(screen.getByText('All settled up! Everyone is even.')).toBeInTheDocument()
     openTab('Balances')
     expect(rows('Balances')).toEqual(['AlexSettled', 'SamSettled', 'JoSettled'])
 

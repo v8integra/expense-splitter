@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   createExpense,
   deleteExpense,
@@ -19,7 +19,20 @@ type FormState = { kind: 'closed' } | { kind: 'adding' } | { kind: 'editing'; ex
 
 export default function ExpensesTab({ group, update }: Props) {
   const [form, setForm] = useState<FormState>({ kind: 'closed' })
-  const close = () => setForm({ kind: 'closed' })
+  // Bumped whenever the thing that had focus goes away (the form closes, or
+  // an item is deleted), so keyboard focus lands on Add expense instead of
+  // falling back to the top of the page.
+  const [focusRequest, setFocusRequest] = useState(0)
+  const addButton = useRef<HTMLButtonElement>(null)
+  const refocus = () => setFocusRequest((n) => n + 1)
+  const close = () => {
+    setForm({ kind: 'closed' })
+    refocus()
+  }
+
+  useEffect(() => {
+    if (focusRequest > 0) addButton.current?.focus()
+  }, [focusRequest])
   const memberOrder = group.members.map((member) => member.id)
 
   // If the expense being edited is deleted, the form simply closes.
@@ -53,6 +66,7 @@ export default function ExpensesTab({ group, update }: Props) {
       {form.kind === 'closed' || (form.kind === 'editing' && !editing) ? (
         <div className="tab-actions">
           <button
+            ref={addButton}
             type="button"
             className="button-primary"
             onClick={() => setForm({ kind: 'adding' })}
@@ -64,8 +78,14 @@ export default function ExpensesTab({ group, update }: Props) {
       <ActivityList
         group={group}
         onEdit={(expenseId) => setForm({ kind: 'editing', expenseId })}
-        onDelete={(expenseId) => update((data) => deleteExpense(data, group.id, expenseId))}
-        onDeletePayment={(paymentId) => update((data) => deletePayment(data, group.id, paymentId))}
+        onDelete={(expenseId) => {
+          update((data) => deleteExpense(data, group.id, expenseId))
+          refocus()
+        }}
+        onDeletePayment={(paymentId) => {
+          update((data) => deletePayment(data, group.id, paymentId))
+          refocus()
+        }}
       />
     </div>
   )

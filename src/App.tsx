@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import DataNotice from './components/DataNotice.tsx'
 import GroupPage from './components/GroupPage.tsx'
 import GroupsPage from './components/GroupsPage.tsx'
@@ -12,6 +13,12 @@ export default function App() {
 
   const group =
     route.page === 'group' ? data.groups.find((g) => g.id === route.groupId) : undefined
+
+  // The browser tab (and screen readers on page change) name the screen.
+  const screenName = route.page === 'settings' ? 'Settings' : (group?.name ?? 'Groups')
+  useEffect(() => {
+    document.title = `${screenName} · Expense Splitter`
+  }, [screenName])
 
   return (
     <main className="app">

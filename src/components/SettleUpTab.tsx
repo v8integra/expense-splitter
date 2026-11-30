@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { computeBalances } from '../lib/balances.ts'
 import { todayString } from '../lib/dates.ts'
 import { formatAmount } from '../lib/money.ts'
@@ -14,6 +14,11 @@ type Props = {
 /** The fewest payments that make everyone even, each with "Mark as paid". */
 export default function SettleUpTab({ group, update }: Props) {
   const [lastRecorded, setLastRecorded] = useState<string | null>(null)
+  // True only when the last payment was marked as paid here, so a group that
+  // was already settled when you opened the tab doesn't celebrate.
+  const [justSettled, setJustSettled] = useState(false)
+  const heading = useRef<HTMLHeadingElement>(null)
+
   const memberOrder = group.members.map((member) => member.id)
   const suggestions = settleUp(computeBalances(group), memberOrder)
   const nameOf = (id: string) => group.members.find((member) => member.id === id)?.name ?? '?'
@@ -22,14 +27,31 @@ export default function SettleUpTab({ group, update }: Props) {
 
   const markAsPaid = (payment: SuggestedPayment) => {
     update((data) => recordPayment(data, group.id, { ...payment, date: todayString() }))
-    setLastRecorded(`Recorded: ${describe(payment, 'paid')}.`)
+    const wasLast = suggestions.length === 1
+    setJustSettled(wasLast)
+    setLastRecorded(
+      `Recorded: ${describe(payment, 'paid')}.${wasLast ? ' Everyone is settled up.' : ''}`,
+    )
+    // The button just pressed is about to disappear; keep keyboard focus here.
+    heading.current?.focus()
   }
 
   return (
     <div className="panel">
-      <h2>Settle up</h2>
+      <h2 ref={heading} tabIndex={-1}>
+        Settle up
+      </h2>
       {suggestions.length === 0 ? (
-        <p className="settled-message">Everyone is settled up. Nobody owes anything.</p>
+        justSettled ? (
+          <div className="celebration" data-testid="settled-celebration">
+            <span className="celebration-check" aria-hidden="true">
+              ✓
+            </span>
+            All settled up! Everyone is even.
+          </div>
+        ) : (
+          <p className="settled-message">Everyone is settled up. Nobody owes anything.</p>
+        )
       ) : (
         <>
           <p className="muted">

@@ -10,11 +10,54 @@
   --owes: #b3261e;
   --gets-back: #2f6f5e;
   --notice-bg: #fff4d6;
+  --focus: #1d5fd1;
   --radius: 10px;
+  color-scheme: light dark;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
   color: var(--text);
   background: var(--bg);
+}
+
+/* Dark mode follows the system setting. Every text color here keeps at
+   least 4.5:1 contrast on both --bg and --surface. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141514;
+    --surface: #1f2120;
+    --text: #ececea;
+    --muted: #a9aca8;
+    --border: #3b3e3c;
+    --accent: #6cc3a8;
+    --accent-text: #0c1f19;
+    --danger: #f28b82;
+    --owes: #f28b82;
+    --gets-back: #6cc3a8;
+    --notice-bg: #3a3320;
+    --focus: #8ab4ff;
+  }
+}
+
+body {
+  background: var(--bg);
+}
+
+/* Keyboard focus: a clear ring on everything you can tab to. Mouse clicks
+   don't show it, thanks to :focus-visible. */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+select:focus-visible {
+  outline-offset: 0;
+  border-color: var(--focus);
+}
+
+/* Headings get focus moved to them in code (tabindex -1); no ring there. */
+[tabindex='-1']:focus {
+  outline: none;
 }
 
 *,
@@ -571,4 +614,66 @@ label.check input {
 .header-link {
   color: var(--accent);
   padding: 8px 4px;
+}
+
+/* Settled celebration */
+
+.celebration {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--gets-back) 14%, var(--surface));
+  color: var(--gets-back);
+  font-weight: 700;
+  font-size: 1.1rem;
+  animation: celebrate-in 500ms ease-out;
+}
+
+.celebration-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--gets-back);
+  color: var(--surface);
+  font-size: 1.25rem;
+  animation: check-pop 700ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes celebrate-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes check-pop {
+  0% {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Respect "reduce motion": no animations or smooth transitions. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

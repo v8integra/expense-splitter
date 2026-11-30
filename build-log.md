@@ -178,3 +178,21 @@ One entry per slice, added by `/checkpoint` after each slice is approved. Change
 - Tests: 209 passed, 0 failed
 - Size: 9 files changed, +435 / −10 lines
 - Hand-coding estimate: 1.5–2.5 hours; mostly the file picker and confirm flow, and testing downloads and file uploads in jsdom
+
+## Slice 10 · Polish
+- Date: 2026-11-30
+- My note: Looks good. Everything working.
+- What changed:
+  - Dark mode that follows the system setting (lowest text contrast 5.5:1 in either theme), matching browser theme colors, and a clear keyboard focus ring on everything you can tab to
+  - Focus never gets lost: it moves to the Settle up heading after "Mark as paid", and back to Add expense after saving, cancelling or deleting
+  - A celebration panel with a popping check mark when the last payment settles a group (skipped with "reduce motion"), and page titles that name each screen
+  - An accessibility sweep test that renders 16 screens and states and fails on any unnamed control or unlabelled input; 10 new tests
+- Problems and fixes:
+  - A slice 8 test expected the plain "Everyone is settled up" line after paying everything; updated it to expect the new celebration
+  - One dark-mode screenshot made the celebration look faint; measuring the real colors showed it was mid-fade, so no change
+  - Deliberate-bug check: the sweep passed from its first run, so removed the Settings file input's label; the sweep failed and named the screen, then the file was restored
+- Lesson: A test that passes on its first run proves nothing until you break the thing it guards and watch it fail.
+- Plan changes: None
+- Tests: 219 passed, 0 failed
+- Size: 7 files changed, +340 / −9 lines
+- Hand-coding estimate: 2–4 hours; mostly the dark palette and contrast checks, managing focus when buttons disappear, and the accessibility sweep
