@@ -144,3 +144,21 @@ One entry per slice, added by `/checkpoint` after each slice is approved. Change
 - Tests: 180 passed, 0 failed
 - Size: 17 files changed, +1051 / −113 lines
 - Hand-coding estimate: 4–6 hours; mostly the per-person inputs with live counters, keeping each mode's text when switching, and filling the form back in for edits
+
+## Slice 8 · Balances and settle up
+- Date: 2026-11-30
+- My note: Full function, no issues. Looks good
+- What changed:
+  - `recordPayment` and `deletePayment` in `src/lib/payments.ts`, and `describeBalance` in `balances.ts` ("gets back $20.00", "owes $10.00", "Settled")
+  - Balances tab: each person in green, red or grey, with the words too so it doesn't rely on color
+  - Settle up tab: suggested payments with "Mark as paid", which records a payment dated today and updates balances, the list and the group card; "Everyone is settled up" when nothing is owed
+  - Payments in the expense list can be deleted (asks first) to undo a mistaken "Mark as paid"; 13 new tests (5 logic, 8 UI)
+- Problems and fixes:
+  - Slice 6's full-text list test now saw the payment row's Delete button; updated the expected text
+  - At 375 px the "Settle up" tab label wrapped onto two lines; tab labels now stay on one line and the tab row scrolls sideways if a screen is ever too narrow
+  - Deliberate-bug check: recording "Mark as paid" the wrong way round failed 2 tests; file restored and confirmed identical
+- Lesson: Check the settle-up numbers by hand on real data before trusting the screen; here $53.32 − $26.66 − $26.66 = $0 confirmed every cent landed.
+- Plan changes: None
+- Tests: 192 passed, 0 failed
+- Size: 12 files changed, +438 / −7 lines
+- Hand-coding estimate: 2–3 hours; mostly wiring Mark as paid through to balances, the list and the card, and the UI tests

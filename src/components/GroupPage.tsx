@@ -3,14 +3,18 @@ import { hrefFor } from '../hooks/useRoute.ts'
 import { groupTotal } from '../lib/groups.ts'
 import { formatAmount } from '../lib/money.ts'
 import type { AppData, Group } from '../lib/types.ts'
+import BalancesTab from './BalancesTab.tsx'
 import ExpensesTab from './ExpensesTab.tsx'
 import GroupSettings from './GroupSettings.tsx'
 import GroupTabs, { type Tab } from './GroupTabs.tsx'
+import SettleUpTab from './SettleUpTab.tsx'
 
-type TabId = 'expenses' | 'settings'
+type TabId = 'expenses' | 'balances' | 'settle' | 'settings'
 
 const TABS: Tab<TabId>[] = [
   { id: 'expenses', label: 'Expenses' },
+  { id: 'balances', label: 'Balances' },
+  { id: 'settle', label: 'Settle up' },
   { id: 'settings', label: 'Settings' },
 ]
 
@@ -36,6 +40,8 @@ export default function GroupPage({ group, update, onDeleted }: Props) {
       <GroupTabs tabs={TABS} selected={tab} onSelect={setTab} label="Group sections" />
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
         {tab === 'expenses' && <ExpensesTab group={group} update={update} />}
+        {tab === 'balances' && <BalancesTab group={group} />}
+        {tab === 'settle' && <SettleUpTab group={group} update={update} />}
         {tab === 'settings' && (
           <GroupSettings group={group} update={update} onDeleted={onDeleted} />
         )}

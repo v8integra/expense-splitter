@@ -1,3 +1,4 @@
+import { formatAmount } from './money.ts'
 import { computeShares } from './splits.ts'
 import type { Group } from './types.ts'
 
@@ -41,6 +42,21 @@ export function computeBalances(group: Group): Balances {
   }
 
   return balances
+}
+
+export type BalanceStatus = 'getsBack' | 'owes' | 'settled'
+
+/**
+ * A balance in words, so it never relies on color alone:
+ * 2000 -> "gets back $20.00", -1000 -> "owes $10.00", 0 -> "Settled".
+ */
+export function describeBalance(
+  cents: number,
+  currency: string,
+): { status: BalanceStatus; text: string } {
+  if (cents > 0) return { status: 'getsBack', text: `gets back ${formatAmount(cents, currency)}` }
+  if (cents < 0) return { status: 'owes', text: `owes ${formatAmount(-cents, currency)}` }
+  return { status: 'settled', text: 'Settled' }
 }
 
 function add(balances: Balances, id: string, cents: number) {

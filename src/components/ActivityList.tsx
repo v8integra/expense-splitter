@@ -7,10 +7,11 @@ type Props = {
   group: Group
   onEdit: (expenseId: string) => void
   onDelete: (expenseId: string) => void
+  onDeletePayment: (paymentId: string) => void
 }
 
 /** The group's expenses and payments, newest first. */
-export default function ActivityList({ group, onEdit, onDelete }: Props) {
+export default function ActivityList({ group, onEdit, onDelete, onDeletePayment }: Props) {
   const items = groupActivity(group)
   const nameOf = (id: string) => group.members.find((member) => member.id === id)?.name ?? '?'
 
@@ -37,6 +38,7 @@ export default function ActivityList({ group, onEdit, onDelete }: Props) {
             fromName={nameOf(item.payment.from)}
             toName={nameOf(item.payment.to)}
             currency={group.currency}
+            onDelete={() => onDeletePayment(item.payment.id)}
           />
         ),
       )}

@@ -278,6 +278,8 @@ button:disabled {
   gap: 4px;
   border-bottom: 1px solid var(--border);
   margin-bottom: 16px;
+  /* On a very narrow screen the tabs scroll sideways instead of the page. */
+  overflow-x: auto;
 }
 
 .tabs [role='tab'] {
@@ -285,8 +287,9 @@ button:disabled {
   border-bottom: 3px solid transparent;
   border-radius: 0;
   background: transparent;
-  padding: 8px 12px;
+  padding: 8px 10px;
   color: var(--muted);
+  white-space: nowrap;
 }
 
 .tabs [role='tab'][aria-selected='true'] {
@@ -509,4 +512,56 @@ label.check input {
 
 .counter-done {
   color: var(--gets-back);
+}
+
+/* Balances */
+
+.balance-list,
+.settle-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+
+.balance,
+.settle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.balance-name {
+  font-weight: 600;
+}
+
+.balance-amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.balance-getsBack {
+  color: var(--gets-back);
+}
+
+.balance-owes {
+  color: var(--owes);
+}
+
+.balance-settled {
+  color: var(--muted);
+}
+
+/* Settle up */
+
+.settle span {
+  flex: 1 1 200px;
+}
+
+.settled-message {
+  color: var(--gets-back);
+  font-weight: 600;
 }

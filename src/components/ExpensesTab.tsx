@@ -5,6 +5,7 @@ import {
   draftFromExpense,
   updateExpense,
 } from '../lib/expenses.ts'
+import { deletePayment } from '../lib/payments.ts'
 import type { AppData, Group } from '../lib/types.ts'
 import ActivityList from './ActivityList.tsx'
 import ExpenseForm from './ExpenseForm.tsx'
@@ -64,6 +65,7 @@ export default function ExpensesTab({ group, update }: Props) {
         group={group}
         onEdit={(expenseId) => setForm({ kind: 'editing', expenseId })}
         onDelete={(expenseId) => update((data) => deleteExpense(data, group.id, expenseId))}
+        onDeletePayment={(paymentId) => update((data) => deletePayment(data, group.id, paymentId))}
       />
     </div>
   )

@@ -141,7 +141,7 @@ describe('expense list', () => {
       .getAllByRole('listitem')
       .map((item) => item.textContent)
     expect(items).toEqual([
-      'Sam paid AlexNov 30, 2026 · Payment$10.00',
+      'Sam paid AlexNov 30, 2026 · Payment$10.00Delete',
       'CabinNov 30, 2026 · Paid by Alex, split equally$30.00EditDelete',
       'GasNov 27, 2026 · Paid by Alex, split equally$45.00EditDelete',
     ])
