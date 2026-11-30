@@ -196,3 +196,19 @@ One entry per slice, added by `/checkpoint` after each slice is approved. Change
 - Tests: 219 passed, 0 failed
 - Size: 7 files changed, +340 / −9 lines
 - Hand-coding estimate: 2–4 hours; mostly the dark palette and contrast checks, managing focus when buttons disappear, and the accessibility sweep
+
+## Slice 11 · Ship
+- Date: 2026-11-30
+- My note: looks good
+- What changed:
+  - GitHub Pages workflow (`.github/workflows/deploy.yml`, same as Snake): tests, builds and publishes on every push to `main`, and publishes nothing if a test fails
+  - README: what the app does, how the money works, how to run it, the one-time Pages setup, and how the code is organised
+  - A favicon (`public/favicon.svg`) so the live site doesn't log a 404 for a missing icon
+  - Production build checked under the `/expense-splitter/` sub-path; the plan's definition of done met except the engineering doc (slice 12)
+- Problems and fixes:
+  - The first sub-path preview returned 404 because Git Bash rewrote `/expense-splitter/` into a Windows path; restarted the preview from PowerShell
+- Lesson: Test the production build under the same sub-path GitHub Pages will use, not just at the root, before you push.
+- Plan changes: None
+- Tests: 219 passed, 0 failed
+- Size: 4 files changed, +122 / −0 lines
+- Hand-coding estimate: 1–1.5 hours; mostly the README and checking the build under a sub-path
