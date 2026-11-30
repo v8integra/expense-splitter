@@ -1,5 +1,36 @@
 import { describe, expect, it } from 'vitest'
-import { formatAmount, parseAmount } from './money.ts'
+import { centsToInput, formatAmount, parseAmount, parseShareAmount } from './money.ts'
+
+describe('parseShareAmount', () => {
+  it('treats a blank box and zero as 0 cents', () => {
+    expect(parseShareAmount('')).toBe(0)
+    expect(parseShareAmount('   ')).toBe(0)
+    expect(parseShareAmount('0')).toBe(0)
+    expect(parseShareAmount('0.00')).toBe(0)
+  })
+
+  it('parses amounts like parseAmount does', () => {
+    expect(parseShareAmount('12.5')).toBe(1250)
+    expect(parseShareAmount('$1,234.56')).toBe(123456)
+  })
+
+  it('rejects anything that isn’t an amount', () => {
+    expect(parseShareAmount('-1')).toBeNull()
+    expect(parseShareAmount('1.234')).toBeNull()
+    expect(parseShareAmount('abc')).toBeNull()
+  })
+})
+
+describe('centsToInput', () => {
+  it('writes cents as plain text that parses back the same', () => {
+    expect(centsToInput(123456)).toBe('1234.56')
+    expect(centsToInput(5)).toBe('0.05')
+    expect(centsToInput(0)).toBe('0.00')
+    for (const cents of [1, 99, 100, 1250, 987654321]) {
+      expect(parseShareAmount(centsToInput(cents))).toBe(cents)
+    }
+  })
+})
 
 describe('parseAmount', () => {
   it.each([

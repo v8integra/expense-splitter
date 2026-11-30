@@ -180,6 +180,27 @@ export function percentToHundredths(percent: number): number | null {
   return hundredths
 }
 
+/**
+ * What the user typed in a percent box: "33.33" or "33.33%". A blank box is
+ * 0. Returns null for anything that isn't 0–100 with up to 2 decimals.
+ */
+export function parsePercentInput(input: string): number | null {
+  const text = input.trim().replace(/%$/, '').trim()
+  if (text === '') return 0
+  if (!/^\d{1,3}(\.\d{1,2})?$/.test(text)) return null
+  const percent = Number(text)
+  return percent <= 100 ? percent : null
+}
+
+/** Hundredths of a percent for display, no sign: 1250 -> "12.5", 10000 -> "100". */
+export function formatHundredths(hundredths: number): string {
+  const abs = Math.abs(hundredths)
+  const whole = Math.floor(abs / 100)
+  const fraction = abs % 100
+  if (fraction === 0) return `${whole}`
+  return `${whole}.${fraction.toString().padStart(2, '0').replace(/0$/, '')}`
+}
+
 /** Sorts ids into group order, rejecting unknown or repeated ids. */
 function inGroupOrder(
   ids: string[],

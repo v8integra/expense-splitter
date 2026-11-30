@@ -1,5 +1,10 @@
 import { useState } from 'react'
-import { createExpense } from '../lib/expenses.ts'
+import {
+  createExpense,
+  deleteExpense,
+  draftFromExpense,
+  updateExpense,
+} from '../lib/expenses.ts'
 import type { AppData, Group } from '../lib/types.ts'
 import ActivityList from './ActivityList.tsx'
 import ExpenseForm from './ExpenseForm.tsx'
@@ -9,28 +14,57 @@ type Props = {
   update: (change: (data: AppData) => AppData) => void
 }
 
+type FormState = { kind: 'closed' } | { kind: 'adding' } | { kind: 'editing'; expenseId: string }
+
 export default function ExpensesTab({ group, update }: Props) {
-  const [adding, setAdding] = useState(false)
+  const [form, setForm] = useState<FormState>({ kind: 'closed' })
+  const close = () => setForm({ kind: 'closed' })
+  const memberOrder = group.members.map((member) => member.id)
+
+  // If the expense being edited is deleted, the form simply closes.
+  const editing =
+    form.kind === 'editing' ? group.expenses.find((e) => e.id === form.expenseId) : undefined
 
   return (
     <div>
-      {adding ? (
+      {form.kind === 'adding' && (
         <ExpenseForm
           group={group}
           onSave={(input) => {
             update((data) => createExpense(data, group.id, input))
-            setAdding(false)
+            close()
           }}
-          onCancel={() => setAdding(false)}
+          onCancel={close}
         />
-      ) : (
+      )}
+      {editing && (
+        <ExpenseForm
+          key={editing.id}
+          group={group}
+          initial={draftFromExpense(editing, memberOrder)}
+          onSave={(input) => {
+            update((data) => updateExpense(data, group.id, editing.id, input))
+            close()
+          }}
+          onCancel={close}
+        />
+      )}
+      {form.kind === 'closed' || (form.kind === 'editing' && !editing) ? (
         <div className="tab-actions">
-          <button type="button" className="button-primary" onClick={() => setAdding(true)}>
+          <button
+            type="button"
+            className="button-primary"
+            onClick={() => setForm({ kind: 'adding' })}
+          >
             Add expense
           </button>
         </div>
-      )}
-      <ActivityList group={group} />
+      ) : null}
+      <ActivityList
+        group={group}
+        onEdit={(expenseId) => setForm({ kind: 'editing', expenseId })}
+        onDelete={(expenseId) => update((data) => deleteExpense(data, group.id, expenseId))}
+      />
     </div>
   )
 }

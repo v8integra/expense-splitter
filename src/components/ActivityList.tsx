@@ -3,8 +3,14 @@ import type { Group } from '../lib/types.ts'
 import ExpenseItem from './ExpenseItem.tsx'
 import PaymentItem from './PaymentItem.tsx'
 
+type Props = {
+  group: Group
+  onEdit: (expenseId: string) => void
+  onDelete: (expenseId: string) => void
+}
+
 /** The group's expenses and payments, newest first. */
-export default function ActivityList({ group }: { group: Group }) {
+export default function ActivityList({ group, onEdit, onDelete }: Props) {
   const items = groupActivity(group)
   const nameOf = (id: string) => group.members.find((member) => member.id === id)?.name ?? '?'
 
@@ -21,6 +27,8 @@ export default function ActivityList({ group }: { group: Group }) {
             expense={item.expense}
             payerName={nameOf(item.expense.paidBy)}
             currency={group.currency}
+            onEdit={() => onEdit(item.expense.id)}
+            onDelete={() => onDelete(item.expense.id)}
           />
         ) : (
           <PaymentItem

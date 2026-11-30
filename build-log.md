@@ -125,3 +125,22 @@ One entry per slice, added by `/checkpoint` after each slice is approved. Change
 - Tests: 151 passed, 0 failed
 - Size: 4 files changed, +42 / −1 lines
 - Hand-coding estimate: 30–60 minutes; mostly reproducing the report and writing tests that fail first
+
+## Slice 7 · Exact and percent splits
+- Date: 2026-11-30
+- My note: Everything working correctly. Code looks good.
+- What changed:
+  - Logic: `parseShareAmount` and `centsToInput` (money), `parsePercentInput` and `formatHundredths` (splits), and `checkExpenseDraft` now handles all three modes and returns per-box errors, the live counter and the share preview; `draftFromExpense`, `updateExpense` and `deleteExpense`
+  - Form: Equal / Exact amounts / Percentages switch that keeps what was typed in each mode, a box per person, live "left to assign" / "over" counters, and dollar shares beside each percent; Save disabled until it adds up
+  - List: each expense says how it was split and has Edit (same form, filled in) and Delete (asks first)
+  - 32 new tests (23 logic, 9 UI)
+- Problems and fixes:
+  - Changing what `checkExpenseDraft` returns broke the old form and slice 6 logic tests at type-check; rewrote both for the new shape
+  - A long shell heredoc for the test file failed with a quoting error and wrote nothing; wrote it with the file tool
+  - Slice 6's list test compared full row text, which now includes "split equally" and the Edit/Delete buttons; updated the expected text
+  - Deliberate-bug check: keeping $0 people in exact splits failed 3 tests; file restored and confirmed identical
+- Lesson: Have the logic return everything the form shows (errors, counter, preview), so the rules are tested once and the form only displays them.
+- Plan changes: None
+- Tests: 180 passed, 0 failed
+- Size: 17 files changed, +1051 / −113 lines
+- Hand-coding estimate: 4–6 hours; mostly the per-person inputs with live counters, keeping each mode's text when switching, and filling the form back in for edits

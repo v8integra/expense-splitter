@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   computeShares,
   exactRemaining,
+  formatHundredths,
+  parsePercentInput,
   percentRemaining,
   percentToHundredths,
   type SplitResult,
@@ -154,6 +156,30 @@ describe('percent split', () => {
       const shares = sharesOf(computeShares(total, { mode: 'percent', percents }, members))
       expect(sum(shares)).toBe(total)
     }
+  })
+})
+
+describe('percent input', () => {
+  it('reads what people type in a percent box', () => {
+    expect(parsePercentInput('33.33')).toBe(33.33)
+    expect(parsePercentInput(' 25% ')).toBe(25)
+    expect(parsePercentInput('100')).toBe(100)
+    expect(parsePercentInput('')).toBe(0)
+  })
+
+  it('rejects percents over 100, negative, or with 3 decimals', () => {
+    expect(parsePercentInput('100.01')).toBeNull()
+    expect(parsePercentInput('-5')).toBeNull()
+    expect(parsePercentInput('33.333')).toBeNull()
+    expect(parsePercentInput('abc')).toBeNull()
+  })
+
+  it('formats hundredths of a percent for the counter', () => {
+    expect(formatHundredths(10000)).toBe('100')
+    expect(formatHundredths(1250)).toBe('12.5')
+    expect(formatHundredths(3333)).toBe('33.33')
+    expect(formatHundredths(7)).toBe('0.07')
+    expect(formatHundredths(-50)).toBe('0.5')
   })
 })
 

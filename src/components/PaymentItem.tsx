@@ -7,13 +7,15 @@ type Props = { payment: Payment; fromName: string; toName: string; currency: str
 export default function PaymentItem({ payment, fromName, toName, currency }: Props) {
   return (
     <li className="activity activity-payment">
-      <div>
-        <p className="activity-title">
-          {fromName} paid {toName}
-        </p>
-        <p className="muted">{formatDate(payment.date)} · Payment</p>
+      <div className="activity-main">
+        <div>
+          <p className="activity-title">
+            {fromName} paid {toName}
+          </p>
+          <p className="muted">{formatDate(payment.date)} · Payment</p>
+        </div>
+        <p className="activity-amount">{formatAmount(payment.amountCents, currency)}</p>
       </div>
-      <p className="activity-amount">{formatAmount(payment.amountCents, currency)}</p>
     </li>
   )
 }

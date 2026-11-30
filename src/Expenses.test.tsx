@@ -142,8 +142,8 @@ describe('expense list', () => {
       .map((item) => item.textContent)
     expect(items).toEqual([
       'Sam paid AlexNov 30, 2026 · Payment$10.00',
-      'CabinNov 30, 2026 · Paid by Alex$30.00',
-      'GasNov 27, 2026 · Paid by Alex$45.00',
+      'CabinNov 30, 2026 · Paid by Alex, split equally$30.00EditDelete',
+      'GasNov 27, 2026 · Paid by Alex, split equally$45.00EditDelete',
     ])
     // Payments move money between people; they aren't spending, so the total leaves them out.
     expect(screen.getByText('Group total').textContent).toBe('Group total $75.00')

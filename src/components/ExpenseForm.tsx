@@ -2,55 +2,62 @@ import { useState, type FormEvent } from 'react'
 import { todayString } from '../lib/dates.ts'
 import {
   checkExpenseDraft,
+  newSplitForm,
+  type ExpenseDraft,
   type ExpenseField,
   type ExpenseInput,
+  type SplitForm,
 } from '../lib/expenses.ts'
-import { splitEqual } from '../lib/splits.ts'
 import type { Group } from '../lib/types.ts'
 import EqualSplitFields from './EqualSplitFields.tsx'
 import FieldError from './FieldError.tsx'
+import ShareSplitFields from './ShareSplitFields.tsx'
+import SplitModeToggle from './SplitModeToggle.tsx'
 
 type Props = {
   group: Group
+  initial?: ExpenseDraft // set when editing a saved expense
   onSave: (input: ExpenseInput) => void
   onCancel: () => void
 }
 
-export default function ExpenseForm({ group, onSave, onCancel }: Props) {
+export default function ExpenseForm({ group, initial, onSave, onCancel }: Props) {
   const memberOrder = group.members.map((member) => member.id)
-  const [description, setDescription] = useState('')
-  const [amount, setAmount] = useState('')
-  const [date, setDate] = useState(() => todayString())
-  const [paidBy, setPaidBy] = useState(memberOrder[0] ?? '')
-  const [memberIds, setMemberIds] = useState(memberOrder)
-  // Errors show for a field once you've left it (or changed the split),
-  // so a fresh form doesn't open covered in red.
-  const [touched, setTouched] = useState<Set<ExpenseField>>(new Set())
+  const editing = initial !== undefined
+  const [description, setDescription] = useState(initial?.description ?? '')
+  const [amount, setAmount] = useState(initial?.amount ?? '')
+  const [date, setDate] = useState(() => initial?.date ?? todayString())
+  const [paidBy, setPaidBy] = useState(initial?.paidBy ?? memberOrder[0] ?? '')
+  const [split, setSplit] = useState<SplitForm>(() => initial?.split ?? newSplitForm(memberOrder))
+  // Errors show for a field once you've left it (or changed the split), so
+  // a fresh form doesn't open covered in red. When editing, show them at once.
+  const [touched, setTouched] = useState<Set<ExpenseField>>(
+    () => new Set(editing ? ['description', 'amount', 'date', 'split'] : []),
+  )
 
-  const result = checkExpenseDraft(group, {
-    description,
-    amount,
-    date,
-    paidBy,
-    split: { mode: 'equal', memberIds },
-  })
-  const amountCents = result.ok ? result.input.amountCents : result.amountCents
-  const preview = amountCents === null ? null : splitEqual(amountCents, memberIds, memberOrder)
+  const check = checkExpenseDraft(group, { description, amount, date, paidBy, split })
 
   const touch = (field: ExpenseField) => setTouched((old) => new Set(old).add(field))
   const errorFor = (field: ExpenseField) =>
-    touched.has(field) ? (result.errors[field] ?? null) : null
+    touched.has(field) ? (check.errors[field] ?? null) : null
   const describedBy = (field: ExpenseField) =>
     errorFor(field) ? `expense-${field}-error` : undefined
 
+  const changeSplit = (change: Partial<SplitForm>) => {
+    setSplit((old) => ({ ...old, ...change }))
+    touch('split')
+  }
+
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (result.ok) onSave(result.input)
+    if (check.input) onSave(check.input)
   }
+
+  const heading = editing ? 'Edit expense' : 'Add expense'
 
   return (
     <form className="panel" onSubmit={submit} noValidate aria-labelledby="expense-form-heading">
-      <h2 id="expense-form-heading">Add expense</h2>
+      <h2 id="expense-form-heading">{heading}</h2>
 
       <div className="field">
         <label htmlFor="expense-description">Description</label>
@@ -113,21 +120,41 @@ export default function ExpenseForm({ group, onSave, onCancel }: Props) {
         </select>
       </div>
 
-      <EqualSplitFields
-        members={group.members}
-        selectedIds={memberIds}
-        onChange={(ids) => {
-          setMemberIds(ids)
-          touch('split')
-        }}
-        shares={preview?.ok ? preview.shares : null}
-        currency={group.currency}
-        error={errorFor('split')}
-      />
+      <SplitModeToggle mode={split.mode} onChange={(mode) => changeSplit({ mode })} />
+
+      {split.mode === 'equal' ? (
+        <EqualSplitFields
+          members={group.members}
+          selectedIds={split.memberIds}
+          onChange={(memberIds) => changeSplit({ memberIds })}
+          shares={check.preview}
+          currency={group.currency}
+          error={errorFor('split')}
+        />
+      ) : (
+        <ShareSplitFields
+          key={split.mode}
+          mode={split.mode}
+          members={group.members}
+          values={split.mode === 'exact' ? split.exact : split.percent}
+          onChange={(memberId, text) =>
+            changeSplit(
+              split.mode === 'exact'
+                ? { exact: { ...split.exact, [memberId]: text } }
+                : { percent: { ...split.percent, [memberId]: text } },
+            )
+          }
+          shareErrors={check.shareErrors}
+          preview={check.preview}
+          remaining={check.remaining}
+          amountCents={check.amountCents}
+          currency={group.currency}
+        />
+      )}
 
       <div className="row">
-        <button type="submit" className="button-primary" disabled={!result.ok}>
-          Save expense
+        <button type="submit" className="button-primary" disabled={check.input === null}>
+          {editing ? 'Save changes' : 'Save expense'}
         </button>
         <button type="button" onClick={onCancel}>
           Cancel
@@ -136,4 +163,3 @@ export default function ExpenseForm({ group, onSave, onCancel }: Props) {
     </form>
   )
 }
-

@@ -366,10 +366,6 @@ label.check input {
 }
 
 .activity {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -395,4 +391,122 @@ label.check input {
 .activity-payment {
   background: transparent;
   border-style: dashed;
+}
+
+.activity-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.activity-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.activity-actions .confirm {
+  flex-basis: 100%;
+  text-align: right;
+}
+
+.activity-actions .confirm .row {
+  justify-content: flex-end;
+}
+
+.button-quiet-danger {
+  color: var(--danger);
+}
+
+/* Split mode switch */
+
+.segmented {
+  margin-bottom: 12px;
+}
+
+.segmented-options {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.segmented-options label {
+  flex: 1 1 0;
+  margin: 0;
+  padding: 8px 6px;
+  text-align: center;
+  font-weight: 400;
+  cursor: pointer;
+  background: var(--surface);
+}
+
+.segmented-options label + label {
+  border-left: 1px solid var(--border);
+}
+
+.segmented-options label.is-selected {
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.segmented-options label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+
+.segmented-options input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+/* Exact and percent boxes */
+
+.split-list li {
+  flex-wrap: wrap;
+}
+
+.share-name {
+  flex: 1 1 auto;
+  font-weight: 400;
+  margin: 0;
+}
+
+.share-input {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.share-input input {
+  flex: 0 0 auto;
+  width: 7em;
+  text-align: right;
+}
+
+.split-list .share {
+  min-width: 4.5em;
+  text-align: right;
+}
+
+.share-error {
+  flex-basis: 100%;
+  text-align: right;
+}
+
+.counter {
+  margin: 8px 0 0;
+  font-weight: 600;
+  color: var(--owes);
+}
+
+.counter-done {
+  color: var(--gets-back);
 }
