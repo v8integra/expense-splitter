@@ -51,3 +51,19 @@ One entry per slice, added by `/checkpoint` after each slice is approved. Change
 - Tests: 69 passed, 0 failed
 - Size: 6 files changed, +357 / −0 lines
 - Hand-coding estimate: 1.5–2.5 hours; mostly working out test cases by hand and the tie-breaking in settle-up
+
+## Slice 4 · Storage
+- Date: 2026-11-30
+- My note: Code is clean, looks good
+- What changed:
+  - `loadData` and `saveData` in `src/lib/storage.ts` under `expense-splitter:v1`; loading never throws and returns a status (`ok`, `empty`, `broken`, `unavailable`) for the UI's notice
+  - `parseAppData` checks loaded data and returns a clean copy: integer cents, real dates, splits that add up, every id pointing at a member of the same group; import in slice 9 will reuse it
+  - 27 new tests, including 18 kinds of broken data that must start fresh and a storage that refuses reads or writes
+- Problems and fixes:
+  - Deliberate-bug check: letting cents be fractional passed every test, because the split check already rejects a fractional expense; payments have no split, so added a "payment in dollars, not cents" test, which then failed on the bug
+  - Deliberate-bug check: removing the split check failed the exact and percent tests; file restored and confirmed identical both times
+- Lesson: When two checks overlap, a test can pass because of the other one; break each check on its own to find the gap.
+- Plan changes: None
+- Tests: 96 passed, 0 failed
+- Size: 2 files changed, +363 / −0 lines
+- Hand-coding estimate: 1.5–2.5 hours; mostly the data checker and writing a broken-data case for each rule
