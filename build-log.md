@@ -35,3 +35,19 @@ One entry per slice, added by `/checkpoint` after each slice is approved. Change
 - Tests: 53 passed, 0 failed
 - Size: 5 files changed, +508 / −0 lines
 - Hand-coding estimate: 2–3 hours; mostly the percent rounding and leftover-cent rules and working out test cases where the cents land differently
+
+## Slice 3 · Balances and settle-up logic
+- Date: 2026-11-30
+- My note: Everything is still good.
+- What changed:
+  - `computeBalances` in `src/lib/balances.ts`: paid − shares + sent − received per member, reusing the slice 2 split so the cents match exactly; anything naming someone outside the group is skipped whole
+  - `settleUp` in `src/lib/settle.ts`: matches the biggest debt with the biggest credit, pays the smaller amount, ties by member order, members at 0 never listed
+  - Test helpers in `src/test/` (`makeGroup`, `seededRandom`) and 16 new tests, including 200 random groups that must sum to 0 and settle in at most (members − 1) payments
+- Problems and fixes:
+  - The first expected balances in the mixed-group test were wrong; worked them out by hand before running (alex −361, sam −249, jo 4,361, kim −3,751), wrote the working into the test, and the code matched on the first run
+  - Deliberate-bug checks: flipping the payment sign failed 4 tests; breaking ties toward the last member failed 2; both files restored and confirmed identical
+- Lesson: Work the expected numbers out by hand before running a money test, so the test checks the rule instead of copying whatever the code prints.
+- Plan changes: None
+- Tests: 69 passed, 0 failed
+- Size: 6 files changed, +357 / −0 lines
+- Hand-coding estimate: 1.5–2.5 hours; mostly working out test cases by hand and the tie-breaking in settle-up
