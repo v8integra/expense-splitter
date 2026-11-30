@@ -21,6 +21,10 @@ function createSkiTrip() {
   click('Create group')
 }
 
+function openSettings() {
+  fireEvent.click(screen.getByRole('tab', { name: 'Settings' }))
+}
+
 describe('groups', () => {
   it('shows a friendly empty state', () => {
     render(<App />)
@@ -72,18 +76,20 @@ describe('groups', () => {
   it('renames the group and changes its currency', () => {
     render(<App />)
     createSkiTrip()
+    openSettings()
     type('Group name', 'Aspen Trip')
     type('Currency symbol', '€')
     click('Save changes')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Aspen Trip' })).toBeInTheDocument()
-    expect(screen.getByText('Group total: €0.00')).toBeInTheDocument()
+    expect(screen.getByText('Group total').textContent).toBe('Group total €0.00')
     expect(loadData().data.groups[0]).toMatchObject({ name: 'Aspen Trip', currency: '€' })
   })
 
   it('deletes a group only after confirming', () => {
     render(<App />)
     createSkiTrip()
+    openSettings()
     click('Delete group')
     click('Cancel')
     expect(loadData().data.groups).toHaveLength(1)
@@ -100,6 +106,7 @@ describe('members', () => {
   it('adds, renames and removes a member', () => {
     render(<App />)
     createSkiTrip()
+    openSettings()
 
     type('Add a person', 'Kim')
     click('Add')
@@ -118,6 +125,7 @@ describe('members', () => {
   it('won’t add a duplicate name', () => {
     render(<App />)
     createSkiTrip()
+    openSettings()
     type('Add a person', ' SAM ')
     click('Add')
     expect(screen.getByText("There's already someone called SAM in this group.")).toBeInTheDocument()
@@ -127,6 +135,7 @@ describe('members', () => {
   it('explains why a member can’t be removed when only 2 are left', () => {
     render(<App />)
     createSkiTrip()
+    openSettings()
     click('Remove Sam')
     expect(screen.getByText("A group needs at least 2 people, so Sam can't be removed.")).toBeInTheDocument()
     expect(screen.getByText('Sam')).toBeInTheDocument()
@@ -142,6 +151,7 @@ describe('members', () => {
     saveData({ version: 1, groups: [group] })
     window.location.hash = '#/group/group'
     render(<App />)
+    openSettings()
 
     click('Remove Jo')
     expect(

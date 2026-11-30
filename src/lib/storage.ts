@@ -1,3 +1,4 @@
+import { isDate } from './dates.ts'
 import { computeShares } from './splits.ts'
 import type { AppData, Expense, Group, Member, Payment, Split } from './types.ts'
 
@@ -172,16 +173,6 @@ function isId(value: unknown): value is string {
 /** A positive whole number of cents. */
 function isCents(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0
-}
-
-/** A real calendar date written "YYYY-MM-DD" ("2026-02-30" is not one). */
-function isDate(value: unknown): value is string {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
-  const [year, month, day] = value.split('-').map(Number) as [number, number, number]
-  const date = new Date(Date.UTC(year, month - 1, day))
-  return (
-    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
-  )
 }
 
 function allUnique(ids: string[]): boolean {

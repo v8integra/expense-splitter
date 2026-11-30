@@ -87,3 +87,24 @@ One entry per slice, added by `/checkpoint` after each slice is approved. Change
 - Tests: 127 passed, 0 failed
 - Size: 18 files changed, +1441 / −4 lines
 - Hand-coding estimate: 4–6 hours; mostly the forms with inline errors, the removal rule, and the UI tests
+
+## Slice 6 · Add expense (equal split)
+- Date: 2026-11-30
+- My note: Found one bug in testing. Plan to fix on way for 6b
+- What changed:
+  - `src/lib/dates.ts` (today's local date, real-date check, "Nov 30, 2026" display; `isDate` moved here from storage) and `src/lib/expenses.ts` (`checkExpenseDraft` with an error per field, `createExpense`, `groupActivity` newest first)
+  - Group page split into Expenses and Settings tabs (arrow keys, Home and End), with the group total at the top
+  - Expense form: description, amount, date (today), paid by, and "Split equally between" checkboxes with a live share preview; Save disabled until valid, errors shown once a field is left
+  - Expense list with "Paid by" and payments mixed in newest first; 21 new tests
+- Problems and fixes:
+  - Put `FieldError` inside `ExpenseForm.tsx` against the one-component-per-file rule, plus a pointless `maxLength`; moved it to its own file and dropped the `maxLength`
+  - Moving settings behind a tab failed 6 slice 5 UI tests; updated them to open the Settings tab first, keeping every check
+  - A new test failed because jsdom doesn't update the URL hash right away on a link click; the test now sets the hash and waits (the link works in the browser)
+  - Console errors in the browser (`whyNot`, duplicate `isDate`, 500s) came from hot reloads mid-edit; a fresh tab showed none
+  - Deliberate-bug check: flipping the list to oldest first failed 3 tests
+  - Bug I found while testing: typing "$1500" into the currency symbol made every total show as "$150025.00"; the slice 5 symbol check allowed digits. Amounts were stored correctly. Fix planned as 6b
+- Lesson: A field that only changes how money looks still needs tight rules; a currency symbol with digits made correct totals look wrong.
+- Plan changes: None
+- Tests: 148 passed, 0 failed
+- Size: 18 files changed, +1082 / −55 lines
+- Hand-coding estimate: 3–5 hours; mostly the expense form with live preview and inline errors, accessible tabs, and the UI tests
