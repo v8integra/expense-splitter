@@ -1,9 +1,36 @@
+import DataNotice from './components/DataNotice.tsx'
+import GroupPage from './components/GroupPage.tsx'
 import GroupsPage from './components/GroupsPage.tsx'
+import { useAppData } from './hooks/useAppData.ts'
+import { useRoute } from './hooks/useRoute.ts'
+import { createGroup } from './lib/groups.ts'
 
 export default function App() {
+  const { data, update, notice, dismissNotice } = useAppData()
+  const { route, navigate } = useRoute()
+
+  const group =
+    route.page === 'group' ? data.groups.find((g) => g.id === route.groupId) : undefined
+
   return (
     <main className="app">
-      <GroupsPage />
+      <DataNotice notice={notice} onDismiss={dismissNotice} />
+      {group ? (
+        <GroupPage
+          group={group}
+          update={update}
+          onDeleted={() => navigate({ page: 'groups' })}
+        />
+      ) : (
+        <GroupsPage
+          groups={data.groups}
+          onCreate={(input) => {
+            const created = createGroup(data, input)
+            update(() => created.data)
+            navigate({ page: 'group', groupId: created.group.id })
+          }}
+        />
+      )}
     </main>
   )
 }

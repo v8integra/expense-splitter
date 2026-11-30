@@ -4,4 +4,7 @@ import { afterEach } from 'vitest'
 
 afterEach(() => {
   cleanup()
+  // Each test starts on the Groups page with nothing saved.
+  localStorage.clear()
+  window.location.hash = ''
 })

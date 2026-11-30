@@ -67,3 +67,23 @@ One entry per slice, added by `/checkpoint` after each slice is approved. Change
 - Tests: 96 passed, 0 failed
 - Size: 2 files changed, +363 / −0 lines
 - Hand-coding estimate: 1.5–2.5 hours; mostly the data checker and writing a broken-data case for each rule
+
+## Slice 5 · Groups and members
+- Date: 2026-11-30
+- My note: App is running correctly. No issues or problems. Code is clean
+- What changed:
+  - Pure group and member rules in `src/lib/groups.ts`: name and currency checks, `removalBlocker` (in an expense or payment, not settled, or only 2 people left), group totals and "payments to settle", and create/rename/delete updates
+  - `useAppData` (load once, save after every change, never overwrite broken data on load) and `useRoute` (screens in the URL hash, so refresh and back work)
+  - Groups home with cards, empty state and the new group form; group page with settings, people (add, rename, remove with the reason shown) and a confirm step before deleting; a small notice for broken or blocked storage
+  - 31 new tests: 19 for the rules and 12 UI tests that walk the whole flow, including a refresh
+- Problems and fixes:
+  - Writing the components in one shell command failed with a quoting error and wrote nothing; wrote each file with the file tool instead
+  - In the browser the group name field was too narrow and "People" sat under the Save button; fixed in the CSS
+  - A member's "can't be removed" message stayed after a third person joined; the row now shows the current reason, with a test step that fails on the old behaviour
+  - A `GroupsPage` console error came from a hot reload mid-edit; a fresh tab showed none
+  - Deliberate-bug check: skipping the "part of an expense" rule failed 2 tests; the "not settled up" check still blocked the other cases
+- Lesson: Check the UI in a real browser at phone width even when every test passes; the stale message and the cramped layout only showed up there.
+- Plan changes: None
+- Tests: 127 passed, 0 failed
+- Size: 18 files changed, +1441 / −4 lines
+- Hand-coding estimate: 4–6 hours; mostly the forms with inline errors, the removal rule, and the UI tests
