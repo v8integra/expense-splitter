@@ -55,6 +55,16 @@ describe('validation', () => {
     expect(validateCurrency(' ')).not.toBeNull()
     expect(validateCurrency('DOLLAR')).not.toBeNull()
   })
+
+  it('rejects currency symbols with digits, so an amount can’t become the symbol', () => {
+    expect(validateCurrency('$1500')).toBe("A currency symbol can't contain numbers.")
+    expect(validateCurrency('1')).not.toBeNull()
+    expect(validateCurrency('US$2')).not.toBeNull()
+    expect(validateCurrency('٣')).not.toBeNull() // an Arabic-Indic digit is still a digit
+    expect(validateCurrency('kr.')).toBeNull()
+    expect(validateCurrency('R$')).toBeNull()
+    expect(validateCurrency('£')).toBeNull()
+  })
 })
 
 describe('group updates', () => {

@@ -86,7 +86,7 @@ type Payment = {
 type Group = {
   id: string;
   name: string;          // 1–40 characters
-  currency: string;      // display symbol only, e.g. "$"
+  currency: string;      // display symbol only, e.g. "$": 1–5 characters, no digits
   members: Member[];
   expenses: Expense[];
   payments: Payment[];
@@ -224,3 +224,4 @@ Test cases to include at minimum: parse and format amounts (valid and invalid in
 ## Changes during the build
 
 <!-- One line each: `- Nb · <title>: <what changed>, from my slice N note` -->
+- 6b · Currency symbol without digits: the currency symbol must be 1–5 characters with no digits, so an amount typed into it (like "$1500") can't be saved as the symbol and shown in front of every total, from my slice 6 note

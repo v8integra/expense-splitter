@@ -50,6 +50,9 @@ export function validateCurrency(currency: string): string | null {
   if (trimmed.length > LIMITS.currency) {
     return `Keep the symbol to ${LIMITS.currency} characters or fewer.`
   }
+  // The symbol is shown right before every amount, so "$1500" would turn
+  // $25.00 into "$150025.00". \p{Nd} catches digits in any script.
+  if (/\p{Nd}/u.test(trimmed)) return "A currency symbol can't contain numbers."
   return null
 }
 

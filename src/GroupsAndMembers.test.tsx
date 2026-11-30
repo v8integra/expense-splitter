@@ -86,6 +86,33 @@ describe('groups', () => {
     expect(loadData().data.groups[0]).toMatchObject({ name: 'Aspen Trip', currency: '€' })
   })
 
+  it('won’t save a currency symbol with digits in it', () => {
+    render(<App />)
+    createSkiTrip()
+    openSettings()
+    type('Currency symbol', '$1500')
+
+    expect(screen.getByText("A currency symbol can't contain numbers.")).toBeInTheDocument()
+    expect(screen.getByLabelText('Currency symbol')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled()
+    expect(loadData().data.groups[0]?.currency).toBe('$')
+  })
+
+  it('still opens a group saved with a digit in its symbol, so it can be fixed', () => {
+    let group = addExpense(makeGroup(['Alex', 'Sam']), 'Alex', 2500)
+    group = { ...group, name: 'Fishing Trip', currency: '$1500' }
+    saveData({ version: 1, groups: [group] })
+    window.location.hash = '#/group/group'
+    render(<App />)
+
+    openSettings()
+    expect(screen.getByText("A currency symbol can't contain numbers.")).toBeInTheDocument()
+    type('Currency symbol', '$')
+    click('Save changes')
+    expect(screen.getByText('Group total').textContent).toBe('Group total $25.00')
+    expect(loadData().data.groups[0]?.currency).toBe('$')
+  })
+
   it('deletes a group only after confirming', () => {
     render(<App />)
     createSkiTrip()

@@ -108,3 +108,20 @@ One entry per slice, added by `/checkpoint` after each slice is approved. Change
 - Tests: 148 passed, 0 failed
 - Size: 18 files changed, +1082 / −55 lines
 - Hand-coding estimate: 3–5 hours; mostly the expense form with live preview and inline errors, accessible tabs, and the UI tests
+
+## Slice 6b · Currency symbol without digits
+- Date: 2026-11-30
+- My note: Fix for concatenation has been completed. Everything looks good.
+- What changed:
+  - `validateCurrency` rejects any digit (in any script) with "A currency symbol can't contain numbers."
+  - Three new tests: the rule itself, the Settings form refusing "$1500", and a group already saved with "$1500" still opening so the symbol can be fixed
+  - Plan: currency line in the data model now says "1–5 characters, no digits", and the 6b line added under "Changes during the build"
+- Problems and fixes:
+  - The reported bug: "$1500" typed into the currency symbol made a $25.00 total show as "$150025.00". The amounts were never joined; the symbol was printed before every amount. Reproduced from the screenshots, then fixed
+- Lesson: When numbers look concatenated, check what's printed around them before suspecting the math; here the stored cents were right all along.
+- Plan changes:
+  - Data model: `currency: string;      // display symbol only, e.g. "$": 1–5 characters, no digits`
+  - Changes during the build: `- 6b · Currency symbol without digits: the currency symbol must be 1–5 characters with no digits, so an amount typed into it (like "$1500") can't be saved as the symbol and shown in front of every total, from my slice 6 note`
+- Tests: 151 passed, 0 failed
+- Size: 4 files changed, +42 / −1 lines
+- Hand-coding estimate: 30–60 minutes; mostly reproducing the report and writing tests that fail first
