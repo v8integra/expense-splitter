@@ -18,3 +18,20 @@ One entry per slice, added by `/checkpoint` after each slice is approved. Change
 - Tests: 1 passed, 0 failed
 - Size: 11 files changed, +176 / −0 lines (package-lock.json left out: +2252)
 - Hand-coding estimate: 15–30 minutes; mostly scaffolding Vite and wiring Vitest, jsdom and Testing Library together
+
+## Slice 2 · Money and split logic
+- Date: 2026-11-30
+- My note: Everything looks good, code is clean.
+- What changed:
+  - The plan's data model as TypeScript types in `src/lib/types.ts`
+  - `parseAmount` and `formatAmount` in `src/lib/money.ts`: text becomes cents by reading the digits as text, so no floating-point math touches money
+  - `computeShares` in `src/lib/splits.ts` for equal, exact and percent splits (percents in hundredths), plus `exactRemaining` and `percentRemaining` for the form's counters later
+  - 52 new tests covering every money and split case in the plan, including loops that check shares always add up to the total
+- Problems and fixes:
+  - The first draft of the "biggest remainder" percent test couldn't fail: the member with the biggest remainder was also first in the group, and its comment mixed two examples; changed it to 60/30/10 of 7 cents (last member gets the cent) before running
+  - Deliberate-bug check: swapping the largest-remainder order for plain group order failed 2 tests; restored the file and all 53 pass
+- Lesson: A rounding test only counts if its numbers make the rule and the obvious wrong rule give different answers; pick cases where they disagree.
+- Plan changes: None
+- Tests: 53 passed, 0 failed
+- Size: 5 files changed, +508 / −0 lines
+- Hand-coding estimate: 2–3 hours; mostly the percent rounding and leftover-cent rules and working out test cases where the cents land differently
